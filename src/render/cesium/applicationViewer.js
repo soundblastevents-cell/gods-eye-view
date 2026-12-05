@@ -1,3 +1,4 @@
+import worldPlaces from './worldPlaces.json';
 import * as Cesium from 'cesium';
 import { applyModelAtmosphereWorkaround } from '../../app/atmosphereCompat.js';
 import { frameRateCap } from '../../renderGovernor.js';
@@ -152,6 +153,18 @@ export function createApplicationViewer({
     viewer.scene.skyAtmosphere.atmosphereLightIntensity = 18;
     viewer.scene.skyAtmosphere.saturationShift = -0.12;
     viewer.scene.skyAtmosphere.brightnessShift = -0.08;
+    const places = viewer.scene.primitives.add(new Cesium.PointPrimitiveCollection());
+    const colors = { praia: Cesium.Color.AQUA, ski: Cesium.Color.WHITE, trilho: Cesium.Color.LIME, estacao: Cesium.Color.GOLD };
+    for (const [name, category, longitude, latitude, attribution] of worldPlaces) {
+      places.add({
+        id: { name, category, attribution },
+        position: Cesium.Cartesian3.fromDegrees(longitude, latitude, 30),
+        pixelSize: 6,
+        color: colors[category],
+        outlineWidth: 1,
+        outlineColor: Cesium.Color.BLACK,
+      });
+    }
     return viewer;
   } catch (error) {
     viewer.destroy();
