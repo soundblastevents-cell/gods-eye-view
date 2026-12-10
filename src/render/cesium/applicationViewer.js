@@ -1,4 +1,5 @@
 import worldPlaces from './worldPlaces.json';
+import routeBounds from './worldPlaceRouteBounds.json';
 import * as Cesium from 'cesium';
 import { applyModelAtmosphereWorkaround } from '../../app/atmosphereCompat.js';
 import { frameRateCap } from '../../renderGovernor.js';
@@ -155,10 +156,10 @@ export function createApplicationViewer({
     viewer.scene.skyAtmosphere.saturationShift = -0.12;
     viewer.scene.skyAtmosphere.brightnessShift = -0.08;
     const places = viewer.scene.primitives.add(new Cesium.PointPrimitiveCollection());
-    const colors = { praia: Cesium.Color.AQUA, ski: Cesium.Color.WHITE, trilho: Cesium.Color.LIME, estacao: Cesium.Color.GOLD };
+    const colors = { praia: Cesium.Color.AQUA, ski: Cesium.Color.WHITE, castelo: Cesium.Color.ORANGE, trilho: Cesium.Color.LIME, estacao: Cesium.Color.GOLD };
     for (const [name, category, longitude, latitude, attribution, id, source] of worldPlaces) {
       places.add({
-        id: { worldPlace: true, id, name, category, longitude, latitude, attribution, source },
+        id: { worldPlace: true, id, name, category, longitude, latitude, attribution, source, routeBounds: routeBounds[id] },
         position: Cesium.Cartesian3.fromDegrees(longitude, latitude, 30),
         pixelSize: 6,
         color: colors[category],
