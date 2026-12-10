@@ -1,4 +1,15 @@
 import worldPlaces from './worldPlaces.json';
+import wb003a from './worldPlaceCatalog/wb003-01.json';
+import wb003b from './worldPlaceCatalog/wb003-02.json';
+import wb003c from './worldPlaceCatalog/wb003-03.json';
+import wb003d from './worldPlaceCatalog/wb003-04.json';
+import wb004a from './worldPlaceCatalog/wb004-01.json';
+import wb004b from './worldPlaceCatalog/wb004-02.json';
+import wb005a from './worldPlaceCatalog/wb005-01.json';
+import wb005b from './worldPlaceCatalog/wb005-02.json';
+import recolhaA from './worldPlaceCatalog/recolha-01.json';
+import recolhaB from './worldPlaceCatalog/recolha-02.json';
+import recolhaC from './worldPlaceCatalog/recolha-03.json';
 import routeBounds from './worldPlaceRouteBounds.json';
 import * as Cesium from 'cesium';
 import { applyModelAtmosphereWorkaround } from '../../app/atmosphereCompat.js';
@@ -157,7 +168,11 @@ export function createApplicationViewer({
     viewer.scene.skyAtmosphere.brightnessShift = -0.08;
     const places = viewer.scene.primitives.add(new Cesium.PointPrimitiveCollection());
     const colors = { praia: Cesium.Color.AQUA, ski: Cesium.Color.WHITE, castelo: Cesium.Color.ORANGE, trilho: Cesium.Color.LIME, estacao: Cesium.Color.GOLD };
-    for (const [name, category, longitude, latitude, attribution, id, source] of worldPlaces) {
+    for (const [name, category, longitude, latitude, attribution, id, source] of [
+      ...worldPlaces, ...wb003a, ...wb003b, ...wb003c, ...wb003d,
+      ...wb004a, ...wb004b, ...wb005a, ...wb005b,
+      ...recolhaA, ...recolhaB, ...recolhaC,
+    ]) {
       places.add({
         id: { worldPlace: true, id, name, category, longitude, latitude, attribution, source, routeBounds: routeBounds[id] },
         position: Cesium.Cartesian3.fromDegrees(longitude, latitude, 30),
