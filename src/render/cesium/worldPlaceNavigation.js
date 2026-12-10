@@ -2,21 +2,49 @@ import * as Cesium from 'cesium';
 
 const WORLD_HEIGHT = 18_000_000;
 const PLACE_HEIGHT = 15_000;
+const generations = new WeakMap();
 
-/** Keep both legs on the same Cesium 3D globe. */
-export function worldPlaceFlight(viewer, place, world = false) {
-  const { longitude, latitude } = place;
+export function placeDestination(place) {
+  const { longitude, latitude, routeBounds } = place;
   if (!Number.isFinite(longitude) || !Number.isFinite(latitude) ||
       Math.abs(longitude) > 180 || Math.abs(latitude) > 90)
     throw new RangeError('Invalid world place coordinates');
+  if (!routeBounds) return { longitude, latitude, height: PLACE_HEIGHT };
+  const [west, south, east, north] = routeBounds;
+  if (![west, south, east, north].every(Number.isFinite) ||
+      west > east || south > north) throw new RangeError('Invalid route bounds');
+  const midlat = (south + north) / 2;
+  const span = Math.max((east - west) * 111_000 * Math.cos(midlat * Math.PI / 180),
+    (north - south) * 111_000);
+  return {
+    longitude: (west + east) / 2,
+    latitude: midlat,
+    height: Math.max(PLACE_HEIGHT, Math.min(1_000_000, span * 2.5)),
+  };
+}
+
+/** Global → region → destination, or the reverse, on the same 3D globe. */
+export function worldPlaceFlight(viewer, place, world = false) {
+  const target = placeDestination(place);
+  const generation = (generations.get(viewer) || 0) + 1;
+  generations.set(viewer, generation);
   viewer.camera.cancelFlight();
-  viewer.camera.flyTo({
-    destination: Cesium.Cartesian3.fromDegrees(
-      longitude, latitude, world ? WORLD_HEIGHT : PLACE_HEIGHT,
-    ),
-    orientation: { heading: 0, pitch: -Cesium.Math.PI_OVER_TWO, roll: 0 },
-    duration: world ? 2.5 : 3.5,
-  });
+  const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const regionHeight = Math.max(300_000, target.height * 2);
+  const stages = world
+    ? [regionHeight, WORLD_HEIGHT]
+    : [regionHeight, target.height];
+  const fly = (index) => {
+    if (generations.get(viewer) !== generation) return;
+    viewer.camera.flyTo({
+      destination: Cesium.Cartesian3.fromDegrees(target.longitude, target.latitude, stages[index]),
+      orientation: { heading: 0, pitch: -Cesium.Math.PI_OVER_TWO, roll: 0 },
+      duration: reduced ? 0.3 : (world ? 1.3 : 1.8),
+      onComplete: index === 0 ? () => fly(1) : undefined,
+    });
+  };
+  fly(0);
+  return target;
 }
 
 /** Give catalog markers a small, reversible destination control. */
@@ -55,7 +83,7 @@ export function installWorldPlaceNavigation(viewer) {
     }
     selected = place;
     title.textContent = place.name;
-    detail.textContent = `${place.category === 'praia' ? 'Praia' : place.category} · ${place.latitude.toFixed(5)}, ${place.longitude.toFixed(5)} · imagem de proximidade sujeita à cobertura disponível`;
+    detail.textContent = `${place.category === 'praia' ? 'Praia' : place.category} · ${place.latitude.toFixed(5)}, ${place.longitude.toFixed(5)} · ${place.routeBounds ? 'percurso enquadrado por limites aproximados · ' : ''}imagem de proximidade não verificada`;
     source.textContent = place.attribution;
     if (place.source) {
       source.href = place.source;
