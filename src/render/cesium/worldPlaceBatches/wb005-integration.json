@@ -1,0 +1,66 @@
+{
+  "package": "WB-005-2026-12-09-1000-locais-para-Work.zip",
+  "status": "candidatos georreferenciados; não verificados individualmente",
+  "lots": [
+    {
+      "lot": "lote-01.geojson",
+      "candidates": 100,
+      "added": 100,
+      "duplicate_ids": 0
+    },
+    {
+      "lot": "lote-02.geojson",
+      "candidates": 100,
+      "added": 100,
+      "duplicate_ids": 0
+    },
+    {
+      "lot": "lote-03.geojson",
+      "candidates": 100,
+      "added": 100,
+      "duplicate_ids": 0
+    },
+    {
+      "lot": "lote-04.geojson",
+      "candidates": 100,
+      "added": 100,
+      "duplicate_ids": 0
+    },
+    {
+      "lot": "lote-05.geojson",
+      "candidates": 100,
+      "added": 100,
+      "duplicate_ids": 0
+    },
+    {
+      "lot": "lote-06.geojson",
+      "candidates": 100,
+      "added": 100,
+      "duplicate_ids": 0
+    },
+    {
+      "lot": "lote-07.geojson",
+      "candidates": 100,
+      "added": 100,
+      "duplicate_ids": 0
+    },
+    {
+      "lot": "lote-08.geojson",
+      "candidates": 100,
+      "added": 100,
+      "duplicate_ids": 0
+    },
+    {
+      "lot": "lote-09.geojson",
+      "candidates": 100,
+      "added": 100,
+      "duplicate_ids": 0
+    },
+    {
+      "lot": "lote-10.geojson",
+      "candidates": 100,
+      "added": 100,
+      "duplicate_ids": 0
+    }
+  ]
+}
