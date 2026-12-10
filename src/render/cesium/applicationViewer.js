@@ -4,6 +4,7 @@ import { applyModelAtmosphereWorkaround } from '../../app/atmosphereCompat.js';
 import { frameRateCap } from '../../renderGovernor.js';
 import { preloadImageryAhead } from './imageryLookAhead.js';
 import { StarrySky } from './starrySky.js';
+import { installWorldPlaceNavigation } from './worldPlaceNavigation.js';
 
 /**
  * At the farthest a hand can zoom out, the globe is this share of the
@@ -155,9 +156,9 @@ export function createApplicationViewer({
     viewer.scene.skyAtmosphere.brightnessShift = -0.08;
     const places = viewer.scene.primitives.add(new Cesium.PointPrimitiveCollection());
     const colors = { praia: Cesium.Color.AQUA, ski: Cesium.Color.WHITE, trilho: Cesium.Color.LIME, estacao: Cesium.Color.GOLD };
-    for (const [name, category, longitude, latitude, attribution] of worldPlaces) {
+    for (const [name, category, longitude, latitude, attribution, id, source] of worldPlaces) {
       places.add({
-        id: { name, category, attribution },
+        id: { worldPlace: true, id, name, category, longitude, latitude, attribution, source },
         position: Cesium.Cartesian3.fromDegrees(longitude, latitude, 30),
         pixelSize: 6,
         color: colors[category],
@@ -165,6 +166,7 @@ export function createApplicationViewer({
         outlineColor: Cesium.Color.BLACK,
       });
     }
+    installWorldPlaceNavigation(viewer);
     return viewer;
   } catch (error) {
     viewer.destroy();
